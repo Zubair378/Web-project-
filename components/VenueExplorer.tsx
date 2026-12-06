@@ -1,30 +1,45 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { saveVenue } from "@/app/actions/planning";
 import { ArrowUpDown, Bookmark, Search, SlidersHorizontal } from "lucide-react";
-import { weddingVenues, type WeddingVenue } from "@/data/venues";
+import type { WeddingVenue } from "@/data/venues";
 import { VenueCard } from "@/components/VenueCard";
 import { EmptyState } from "@/components/EmptyState";
 
 export interface VenueExplorerProps {
-  venues?: WeddingVenue[];
+  venues: WeddingVenue[];
+  initialSavedIds: string[];
+  signedIn: boolean;
 }
 
 const categories = ["All places", "Castle", "Lakeside", "Alpine", "Vineyard"] as const;
 type SortMode = "featured" | "name-asc" | "region-asc";
 
-export function VenueExplorer({ venues = weddingVenues }: VenueExplorerProps) {
+export function VenueExplorer({ venues, initialSavedIds, signedIn }: VenueExplorerProps) {
   const [category, setCategory] = useState<(typeof categories)[number]>("All places");
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState("All regions");
   const [sortBy, setSortBy] = useState<SortMode>("featured");
-  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [savedIds, setSavedIds] = useState(initialSavedIds);
+  const [saveError, setSaveError] = useState("");
+  const router = useRouter();
   const [savedOnly, setSavedOnly] = useState(false);
 
-  function toggleSave(id: string) {
-    setSavedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
+  async function toggleSave(id: string) {
+    if (!signedIn) {
+      router.push("/login?callbackUrl=%2Fvenues");
+      return;
+    }
+
+    const result = await saveVenue(id, !savedIds.includes(id));
+    if ("error" in result) {
+      setSaveError(result.error);
+      return;
+    }
+    setSaveError("");
+    setSavedIds(result.data.venueIds);
   }
 
   function resetFilters() {
@@ -55,6 +70,7 @@ export function VenueExplorer({ venues = weddingVenues }: VenueExplorerProps) {
 
   return (
     <div className="venue-explorer">
+      {saveError && <p role="alert" className="text-red-800">{saveError}</p>
       <div className="venue-controls flex-wrap">
         <div className="venue-search">
           <Search size={17} />
@@ -88,8 +104,8 @@ export function VenueExplorer({ venues = weddingVenues }: VenueExplorerProps) {
               aria-label="Sort venues"
             >
               <option value="featured">Sort: Featured</option>
-              <option value="name-asc">Sort: Name (A–Z)</option>
-              <option value="region-asc">Sort: Region (A–Z)</option>
+              <option value="name-asc">Sort: Name (A-Z)</option>
+              <option value="region-asc">Sort: Region (A-Z)</option>
             </select>
           </label>
         </div>
@@ -121,7 +137,7 @@ export function VenueExplorer({ venues = weddingVenues }: VenueExplorerProps) {
 
       <div className="venue-results-line">
         <span>{shown.length} DESTINATIONS</span>
-        <span>SWITZERLAND · CURATED VENUE GUIDE</span>
+        <span>SWITZERLAND � CURATED VENUE GUIDE</span>
       </div>
 
       {shown.length > 0 ? (

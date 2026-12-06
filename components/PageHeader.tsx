@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export interface PageHeaderProps {
   eyebrow: string;
   title: string;
-  description: string;
+  description?: string;
   action?: ReactNode;
 }
 
@@ -18,7 +18,7 @@ export function PageHeader({
       <div>
         <div className="eyebrow">{eyebrow}</div>
         <h1 className="display">{title}</h1>
-        <p className="muted sans text-[13px] leading-relaxed">{description}</p>
+        {description && <p className="muted sans text-[13px] leading-relaxed">{description}</p>}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>

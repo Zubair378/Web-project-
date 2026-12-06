@@ -2,19 +2,20 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { guests as initialGuests, type Guest } from "@/data/mock";
+import { addGuest, editGuest } from "@/app/actions/planning";
+import type { Guest } from "@/data/mock";
 import { StatusBadge } from "@/components/StatusBadge";
 import { EmptyState } from "@/components/EmptyState";
 import { StatCard } from "@/components/StatCard";
 
 export interface GuestManagerProps {
-  initialList?: Guest[];
+  initialList: Guest[];
 }
 
 type GuestSort = "default" | "name-asc" | "status";
 const statusCycle: Guest["status"][] = ["Confirmed", "Pending", "Declined"];
 
-export function GuestManager({ initialList = initialGuests }: GuestManagerProps) {
+export function GuestManager({ initialList }: GuestManagerProps) {
   const [items, setItems] = useState<Guest[]>(initialList);
   const [query, setQuery] = useState("");
   const [sideFilter, setSideFilter] = useState<string>("All");
@@ -27,8 +28,6 @@ export function GuestManager({ initialList = initialGuests }: GuestManagerProps)
   const [table, setTable] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-
-  const staticIds = useMemo(() => new Set(initialList.map((g) => g.id)), [initialList]);
 
   const counts = useMemo(() => {
     const confirmed = items.filter((g) => g.status === "Confirmed").length;
@@ -55,50 +54,36 @@ export function GuestManager({ initialList = initialGuests }: GuestManagerProps)
     return filtered;
   }, [items, query, sideFilter, statusFilter, sortBy]);
 
-  function handleCycleStatus(id: string) {
-    setItems((prev) =>
-      prev.map((guest) => {
-        if (guest.id !== id) return guest;
-        const nextIdx = (statusCycle.indexOf(guest.status) + 1) % statusCycle.length;
-        return { ...guest, status: statusCycle[nextIdx] };
-      }),
-    );
+  async function handleCycleStatus(id: string) {
+    const guest = items.find((item) => item.id === id);
+    if (!guest) return;
+
+    const nextIndex = (statusCycle.indexOf(guest.status) + 1) % statusCycle.length;
+    const result = await editGuest(id, { status: statusCycle[nextIndex] });
+    if ("error" in result) {
+      setError(result.error);
+      return;
+    }
+    setItems((previous) => previous.map((item) => item.id === id ? result.data : item));
+    setError("");
   }
 
-  function handleAddGuest(e: React.FormEvent) {
-    e.preventDefault();
-    const cleanName = name.trim();
-    const cleanEmail = email.trim();
-    const cleanTable = table.trim() || "TBD";
-
-    if (cleanName.length < 2) {
-      setSuccess("");
-      setError("Please enter a guest name (at least 2 characters).");
+  async function handleAddGuest(event: React.FormEvent) {
+    event.preventDefault();
+    setSuccess("");
+    const result = await addGuest({ name, email, side, table: table.trim() || "TBD" });
+    if ("error" in result) {
+      setError(result.error);
       return;
     }
 
-    if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) {
-      setSuccess("");
-      setError("Please enter a valid email address (for example, name@example.com).");
-      return;
-    }
-
-    const newGuest: Guest = {
-      id: `g-${Date.now()}`,
-      name: cleanName,
-      email: cleanEmail,
-      side,
-      status: "Pending",
-      table: cleanTable,
-    };
-
-    setItems((prev) => [newGuest, ...prev]);
+    setItems((previous) => [result.data, ...previous.filter((item) => item.id !== result.data.id)]);
     setName("");
     setEmail("");
     setSide("Friends");
     setTable("");
     setError("");
-    setSuccess(`${cleanName} was added to your celebration list.`);
+    setSuccess(result.data.name + " was added to your celebration list.");
   }
 
   return (
@@ -149,7 +134,7 @@ export function GuestManager({ initialList = initialGuests }: GuestManagerProps)
               onChange={(e) => setSortBy(e.target.value as GuestSort)}
             >
               <option value="default">Sort: Default</option>
-              <option value="name-asc">Sort: Name (A–Z)</option>
+              <option value="name-asc">Sort: Name (A-Z)</option>
               <option value="status">Sort: RSVP status</option>
             </select>
           </div>
@@ -169,21 +154,12 @@ export function GuestManager({ initialList = initialGuests }: GuestManagerProps)
                   {shown.map((g) => (
                     <tr key={g.id}>
                       <td>
-                        {staticIds.has(g.id) ? (
-                          <Link
+                        <Link
                             href={`/guests/${g.id}`}
                             className="font-semibold text-[#173943] underline decoration-[#65aaa0] underline-offset-4 hover:text-[#d47e6c]"
                           >
                             {g.name}
                           </Link>
-                        ) : (
-                          <span className="font-semibold text-[#173943]">
-                            {g.name}{" "}
-                            <span className="ml-1 font-normal text-[10px] uppercase tracking-wider text-[#6f9991]">
-                              (Added)
-                            </span>
-                          </span>
-                        )}
                         <div className="muted mt-0.5 text-xs">{g.email}</div>
                       </td>
                       <td>{g.side}</td>
@@ -225,7 +201,7 @@ export function GuestManager({ initialList = initialGuests }: GuestManagerProps)
           )}
 
           <p className="muted sans mt-4 text-[11px]">
-            Showing {shown.length} of {items.length} guests · Click any guest name for their full profile or click an RSVP badge to update status in preview state
+            Showing {shown.length} of {items.length} guests � Click any guest name for their full profile or click an RSVP badge to update status in preview state
           </p>
         </div>
 

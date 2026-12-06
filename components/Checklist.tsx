@@ -1,18 +1,19 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { tasks as initialTasks, type Task } from "@/data/mock";
+import { addTask, completeTask } from "@/app/actions/planning";
+import type { Task } from "@/data/mock";
 import { ProgressBar } from "@/components/ProgressBar";
 import { StatusBadge } from "@/components/StatusBadge";
 import { EmptyState } from "@/components/EmptyState";
 
 export interface ChecklistProps {
-  initialList?: Task[];
+  initialList: Task[];
 }
 
 type FilterMode = "All" | "Pending" | "Completed";
 
-export function Checklist({ initialList = initialTasks }: ChecklistProps) {
+export function Checklist({ initialList }: ChecklistProps) {
   const [items, setItems] = useState<Task[]>(initialList);
   const [filter, setFilter] = useState<FilterMode>("All");
   const [title, setTitle] = useState("");
@@ -28,32 +29,28 @@ export function Checklist({ initialList = initialTasks }: ChecklistProps) {
     return items;
   }, [items, filter]);
 
-  function toggleTask(id: string, checked: boolean) {
-    setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, done: checked } : item)),
-    );
-  }
-
-  function handleAddTask(e: React.FormEvent) {
-    e.preventDefault();
-    const cleanTitle = title.trim();
-    if (cleanTitle.length < 3) {
-      setSuccess("");
-      setError("Please enter a task description (at least 3 characters).");
+  async function toggleTask(id: string, checked: boolean) {
+    const result = await completeTask(id, checked);
+    if ("error" in result) {
+      setError(result.error);
       return;
     }
+    setItems((previous) => previous.map((item) => item.id === id ? result.data : item));
+    setError("");
+  }
 
-    const newTask: Task = {
-      id: `t-${Date.now()}`,
-      title: cleanTitle,
-      category,
-      done: false,
-    };
-
-    setItems((prev) => [newTask, ...prev]);
+  async function handleAddTask(event: React.FormEvent) {
+    event.preventDefault();
+    setSuccess("");
+    const result = await addTask({ title, category });
+    if ("error" in result) {
+      setError(result.error);
+      return;
+    }
+    setItems((previous) => [result.data, ...previous]);
     setTitle("");
     setError("");
-    setSuccess(`Task "${cleanTitle}" added to your checklist.`);
+    setSuccess("Task added to your checklist.");
   }
 
   return (
@@ -158,7 +155,7 @@ export function Checklist({ initialList = initialTasks }: ChecklistProps) {
           <option value="Venue">Venue</option>
           <option value="Guests">Guests</option>
           <option value="Vendor">Vendor</option>
-          <option value="Décor">Décor</option>
+          <option value="D�cor">D�cor</option>
           <option value="Food">Food</option>
           <option value="Logistics">Logistics</option>
         </select>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { recordRsvp } from "@/app/actions/planning";
 import { StatusBadge } from "@/components/StatusBadge";
 
 export interface RSVPFormProps {
@@ -22,7 +23,7 @@ export function RSVPForm({ eventTitle = "Will you be there?" }: RSVPFormProps) {
   } | null>(null);
   const [error, setError] = useState("");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cleanName = name.trim();
     const cleanEmail = email.trim();
@@ -46,13 +47,23 @@ export function RSVPForm({ eventTitle = "Will you be there?" }: RSVPFormProps) {
       return;
     }
 
+    const result = await recordRsvp({
+      name: cleanName, email: cleanEmail, status: choice === "Joyfully accepts" ? "Confirmed" : "Declined",
+      partySize: count, notes: note,
+    });
+    if ("error" in result) {
+      setSubmittedSummary(null);
+      setError(result.error === "Record not found." ? "Add this email to the guest book first." : result.error);
+      return;
+    }
+
     setError("");
     setSubmittedSummary({
       name: cleanName,
       email: cleanEmail,
       choice,
-      partySize: count,
-      note: note.trim(),
+      partySize: result.data.partySize,
+      note: result.data.notes,
     });
   }
 
@@ -114,7 +125,7 @@ export function RSVPForm({ eventTitle = "Will you be there?" }: RSVPFormProps) {
           </div>
           <div>
             <label className="field-label" htmlFor="rsvp-party">
-              Guests in party (1–6)
+              Guests in party (1-6)
             </label>
             <input
               id="rsvp-party"
@@ -152,7 +163,7 @@ export function RSVPForm({ eventTitle = "Will you be there?" }: RSVPFormProps) {
       </form>
 
       <div className="panel h-fit">
-        <div className="eyebrow">RESPONSE PREVIEW</div>
+        <div className="eyebrow">RSVP CONFIRMATION</div>
         <h2 className="mt-2 font-serif text-[27px] font-normal text-[#173943]">
           {submittedSummary ? "Thank you for responding" : "Waiting for your note"}
         </h2>
@@ -160,7 +171,7 @@ export function RSVPForm({ eventTitle = "Will you be there?" }: RSVPFormProps) {
         {submittedSummary ? (
           <div className="mt-4 space-y-3 font-sans text-sm text-[#355c61]">
             <p className="text-xs text-[#2b6346]">
-              Your response has been recorded in this frontend preview.
+              The response has been saved in the guest book.
             </p>
             <div className="border-t border-[#eee8df] pt-3">
               <p>
@@ -202,7 +213,7 @@ export function RSVPForm({ eventTitle = "Will you be there?" }: RSVPFormProps) {
           </div>
         ) : (
           <p className="muted sans mt-3 text-xs leading-relaxed">
-            Fill out the form to preview your RSVP confirmation card. Validation checks your name, email format and party size before confirming.
+            Choose a guest by entering the email address from your guest book.
           </p>
         )}
       </div>

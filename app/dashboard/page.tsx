@@ -5,14 +5,25 @@ import { StatCard } from "@/components/StatCard";
 import { SectionCard } from "@/components/SectionCard";
 import { ProgressBar } from "@/components/ProgressBar";
 import { StatusBadge } from "@/components/StatusBadge";
-import { guests, vendors, tasks, budgetItems } from "@/data/mock";
+import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/access";
+import { logout } from "@/app/actions/account";
 
 export const metadata: Metadata = {
   title: "The Plan",
   description: "Your wedding at a glance.",
 };
 
-export default function Dashboard() {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
+  const user = await requireUser();
+  const query = await searchParams;
+  const where = { ownerId: user.id };
+  const [guests, vendorCount, tasks, budgetItems] = await Promise.all([
+    prisma.guest.findMany({ where, select: { id: true, name: true, status: true }, orderBy: { id: "desc" } }),
+    prisma.vendor.count(),
+    prisma.task.findMany({ where, select: { id: true, title: true, category: true, done: true } }),
+    prisma.budgetItem.findMany({ where, select: { amount: true } }),
+  ]);
   const doneCount = tasks.filter((t) => t.done).length;
   const totalBudget = budgetItems.reduce((sum, item) => sum + item.amount, 0);
   const confirmedGuests = guests.filter((g) => g.status === "Confirmed").length;
@@ -31,6 +42,12 @@ export default function Dashboard() {
         }
       />
 
+      {query.denied === "1" && <p role="alert" className="mb-4 text-red-800">Administrator access is required.</p>}
+      <div className="mb-5 flex flex-wrap items-center gap-5">
+        <span>Signed in as {user.name}</span>
+        {user.role === "ADMIN" && <Link href="/admin" className="underline">Admin dashboard</Link>}
+        <form action={logout}><button className="underline">Sign out</button></form>
+      </div>
       <div className="stat-grid mb-7">
         <StatCard
           label="Guests"
@@ -39,8 +56,8 @@ export default function Dashboard() {
         />
         <StatCard
           label="Vendors"
-          value={String(vendors.length).padStart(2, "0")}
-          note="In your dream team"
+          value={String(vendorCount).padStart(2, "0")}
+          note="In the vendor directory"
         />
         <StatCard
           label="Tasks complete"
@@ -50,7 +67,7 @@ export default function Dashboard() {
         <StatCard
           label="Planned budget"
           value={`${(totalBudget / 100000).toFixed(2)}L`}
-          note="PKR · mock figures"
+          note="PKR"
         />
       </div>
 

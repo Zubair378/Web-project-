@@ -1,20 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { addExpense, removeExpense, saveBudgetTarget } from "@/app/actions/planning";
 import { Trash2 } from "lucide-react";
-import { budgetItems as initialBudget, type BudgetItem } from "@/data/mock";
+import type { BudgetItem } from "@/data/mock";
 import { StatCard } from "@/components/StatCard";
 import { ProgressBar } from "@/components/ProgressBar";
 import { EmptyState } from "@/components/EmptyState";
 
 export interface BudgetTrackerProps {
-  initialItems?: BudgetItem[];
-  defaultTarget?: number;
+  initialItems: BudgetItem[];
+  defaultTarget: number;
 }
 
 export function BudgetTracker({
-  initialItems = initialBudget,
-  defaultTarget = 1500000,
+  initialItems,
+  defaultTarget,
 }: BudgetTrackerProps) {
   const [items, setItems] = useState<BudgetItem[]>(initialItems);
   const [targetBudget, setTargetBudget] = useState<number>(defaultTarget);
@@ -27,37 +28,42 @@ export function BudgetTracker({
   const remaining = targetBudget - total;
   const isOverBudget = remaining < 0;
 
-  function handleAdd(e: React.FormEvent) {
-    e.preventDefault();
-    const cleanLabel = label.trim();
-    const parsedAmount = Number(amount);
-
-    if (cleanLabel.length < 2) {
-      setSuccess("");
-      setError("Please enter an expense category (at least 2 characters).");
+  async function handleAdd(event: React.FormEvent) {
+    event.preventDefault();
+    setSuccess("");
+    const result = await addExpense({ category: label, amount });
+    if ("error" in result) {
+      setError(result.error);
       return;
     }
-
-    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-      setSuccess("");
-      setError("Please enter a valid positive amount in PKR.");
-      return;
-    }
-
-    setItems((prev) => [
-      { id: `b-${Date.now()}`, category: cleanLabel, amount: parsedAmount },
-      ...prev,
-    ]);
+    setItems((previous) => [result.data, ...previous]);
     setLabel("");
     setAmount("");
     setError("");
-    setSuccess(`Added "${cleanLabel}" (PKR ${parsedAmount.toLocaleString()}) to your budget.`);
+    setSuccess("Expense added to your budget.");
   }
 
-  function handleRemove(id: string) {
-    setItems((prev) => prev.filter((item) => item.id !== id));
-    setSuccess("Expense item removed from preview budget.");
+  async function handleRemove(id: string) {
+    const result = await removeExpense(id);
+    if ("error" in result) {
+      setError(result.error);
+      return;
+    }
+    setItems((previous) => previous.filter((item) => item.id !== id));
+    setSuccess("Expense removed.");
     setError("");
+  }
+
+  async function handleTargetChange() {
+    if (targetBudget === defaultTarget) return;
+    const result = await saveBudgetTarget(targetBudget);
+    if ("error" in result) {
+      setError(result.error);
+      setTargetBudget(defaultTarget);
+      return;
+    }
+    setError("");
+    setSuccess("Budget ceiling saved.");
   }
 
   return (
@@ -94,7 +100,7 @@ export function BudgetTracker({
                 PKR {total.toLocaleString()}
               </h2>
               <p className="muted sans mt-1 text-xs">
-                Total planned spend · illustrative mock budget
+                Total planned spend
               </p>
             </div>
             <div className="w-full sm:w-52">
@@ -103,6 +109,7 @@ export function BudgetTracker({
               </label>
               <input
                 id="target-budget"
+                onBlur={handleTargetChange}
                 type="number"
                 min="1"
                 className="field"

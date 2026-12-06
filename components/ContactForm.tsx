@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { submitEnquiry } from "@/app/actions/contact";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { SectionCard } from "@/components/SectionCard";
 
@@ -18,7 +19,7 @@ export function ContactForm({
   const [error, setError] = useState("");
   const [sentTo, setSentTo] = useState("");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cleanName = name.trim();
     const cleanEmail = email.trim();
@@ -42,10 +43,15 @@ export function ContactForm({
       return;
     }
 
+    const result = await submitEnquiry({ name, email, subject, message });
+    if (result.error) {
+      setSentTo("");
+      setError(result.error);
+      return;
+    }
+
     setError("");
-    setSentTo(
-      `Thank you, ${cleanName}. Your enquiry about "${subject}" has been prepared for ${studioEmail} in this frontend preview.`,
-    );
+    setSentTo("Your enquiry was saved for the Ever After studio.");
     setName("");
     setEmail("");
     setMessage("");

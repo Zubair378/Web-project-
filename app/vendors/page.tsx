@@ -1,16 +1,21 @@
+import { prisma } from "@/lib/prisma";
+import { connection } from "next/server";
+import { vendorFields } from "@/lib/records";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { VendorCard } from "@/components/VendorCard";
-import { vendors } from "@/data/mock";
 
 export const metadata: Metadata = {
   title: "Wedding Vendors",
   description: "Browse the creative partners for your wedding celebration.",
 };
 
-export default function VendorsPage() {
+export default async function VendorsPage() {
+  await connection();
+  const vendors = await prisma.vendor.findMany({ select: vendorFields, orderBy: { name: "asc" } });
+
   return (
     <main className="page-shell">
       <PageHeader
