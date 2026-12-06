@@ -1,104 +1,86 @@
-# Ever After — Destination Wedding Atelier
+# Ever After
 
-**CS4032 Web Programming · Assignment 3 · Fall 2026**
+CS4032 Web Programming semester project · Group 30 · Topic #45, Wedding Planner
 
-- **Group:** G30
-- **Topic:** #45 — Wedding Planner
-- **Members:** Noor Fatima (24I-2012), Muhammad Zubair (24I-2095), Hamayun (24K-2011)
+| Member | Roll number |
+| --- | --- |
+| Noor Fatima | 24I-2012 |
+| Muhammad Zubair | 24I-2095 |
+| Hamayun | 24K-2011 |
 
-Ever After is a destination-wedding discovery and planning frontend. Its Swiss Alpine edition helps visitors explore real castle, lakeside, alpine and vineyard wedding locations, view visual inspiration and follow official venue enquiry links. The planning studio also includes guest management, vendor listings, a budget tracker, a wedding checklist and an RSVP form. The application uses local mock data and client-side React state; it has no backend, database or real authentication.
+Ever After continues the Group 30 Assignment 3 wedding planner. Visitors can explore Swiss venues and vendors. A signed-in planner can manage a private guest book, RSVP responses, a checklist, a budget and a venue shortlist. Administrators can maintain the public vendor directory and read incoming contact enquiries.
 
-## Run locally
+## Setup
 
-Requirements: Node.js 20.9 or later and npm.
+Use Node.js 22 LTS, npm and a MongoDB replica set. For a local development database, run `docker compose up -d --wait` with Docker Desktop running. A MongoDB Atlas connection string also works. The Compose service binds the database port to your own machine.
 
-```bash
-npm install
-npm run dev
-```
+1. Run `npm install`.
+2. Copy `.env.example` to `.env` with `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` in Bash.
+3. Set `DATABASE_URL`, generate `AUTH_SECRET` with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`, and set both demo passwords.
+4. Run `npx prisma db push`, then `npx prisma db seed`.
+5. Run `npm run dev` and visit [localhost:3000](http://localhost:3000).
 
-Open [http://localhost:3000](http://localhost:3000).
+Prisma's MongoDB connector uses `db push` to apply the schema and indexes. The assignment also references `prisma migrate dev`, which Prisma supports for relational providers. See the [schema change notes](prisma/migrations/README.md) and the [ERD](docs/erd.png).
 
-To verify the production build:
+### Demo accounts
 
-```bash
-npm run build
-```
+| Role | Email | Password for a private local demo |
+| --- | --- | --- |
+| Administrator | `admin@test.com` | Value of `SEED_ADMIN_PASSWORD`. Example `Admin@123`. |
+| Planner | `user@test.com` | Value of `SEED_USER_PASSWORD`. Example `Planner@123`. |
 
-## Routes
+Use unique passwords on any shared or hosted database. The seed script leaves existing account passwords in place when rerun.
 
-| Route | Purpose |
-|---|---|
-| `/` | Photo-led Swiss destination wedding homepage and inspiration gallery |
-| `/venues` | Searchable and filterable directory of Swiss wedding venues with official enquiry links |
-| `/dashboard` | Wedding overview, guest/vendor counts, budget and task progress |
-| `/guests` | Guest list with search, side filter and add-guest form |
-| `/guests/[id]` | Dynamic guest profile route |
-| `/vendors` | Vendor directory |
-| `/budget` | Interactive budget tracker |
-| `/checklist` | Interactive wedding checklist |
-| `/rsvp` | Controlled RSVP form with client-side validation |
+### Checks
 
-## Main features
+Run `npm run lint`, `npm run typecheck` and `npm run build`. Follow the [demo and verification checklist](docs/verification.md) after seeding.
 
-- Five real Swiss destination venue examples: Oberhofen Castle, Bürgenstock Resort, Hotel Villa Honegg, Schadau Castle and Spiez Castle.
-- Venue directory with category filters, region filter, text search, sorting, venue shortlisting and links to official venue information / wedding enquiry pages.
-- Destination homepage with a hero destination photograph, featured venue cards and a multi-image inspiration gallery.
-- 15 initial guest records, 6 vendors, 10 checklist tasks and sample budget items with TypeScript interfaces for every record type.
-- Guest search, side filter, RSVP status filter, sorting, inline RSVP status toggle and add-guest form with client-side validation.
-- Interactive checklist (with task creation and status filters) and budget tracker (with adjustable target ceiling, validation and item removal).
-- RSVP form with controlled inputs, party size and note fields, validation and confirmation preview card.
-- Dynamic guest route (`/guests/[id]`), `notFound()` handling and a guest-list `loading.tsx` UI.
-- 16 typed components in `components/` (`Navbar`, `Footer`, `PageHeader`, `StatCard`, `SectionCard`, `StatusBadge`, `ProgressBar`, `EmptyState`, `VendorCard`, `VenueCard`, `VenueExplorer`, `GuestManager`, `BudgetTracker`, `Checklist`, `RSVPForm`, `DestinationHome`).
-- Shared responsive navigation and footer; responsive layouts tested at 375px, 768px and 1280px.
-- Images use Next.js `Image` with remote image hosts configured in `next.config.ts`.
+## Page access
 
-## Venue information and booking notes
+| Pages | Access | Purpose |
+| --- | --- | --- |
+| `/`, `/venues`, `/vendors`, `/contact` | Public | Browse and send an enquiry |
+| `/login`, `/register` | Signed out | Email and password authentication |
+| `/dashboard` | Any signed-in role | Planning summary and sign-out |
+| `/guests`, `/guests/[id]`, `/rsvp` | Signed in, owner only | Guest book and RSVP |
+| `/checklist`, `/budget` | Signed in, owner only | Tasks and expenses |
+| `/admin` | Admin | Vendor management and contact inbox |
 
-The venue cards link to official venue wedding or information pages. They do not claim live availability or complete a booking inside this frontend. Visitors must contact the venue to confirm dates, capacity, packages, pricing and booking terms.
+## API
 
-- [Bürgenstock Resort — Weddings](https://burgenstockresort.com/en/wedding)
-- [Hotel Villa Honegg — Weddings](https://villa-honegg.ch/en/meetings-events/wedding-at-villa-honegg/)
-- [thunerseeSCHLÖSSER — Weddings, seminars and events](https://www.thunerseeschloesser.ch/en/offers/weddings-seminars-and-events) (Schadau Castle and Spiez Castle)
-- [Oberhofen Castle — Interlaken Tourism](https://www.interlaken.swiss/en/experiences/poi/oberhofen-castle)
-- [Switzerland Tourism — Wedding locations](https://www.myswitzerland.com/en-us/experiences/wedding/wedding-locations/)
+Protected endpoints use the same Auth.js session cookie as the site. A private guest ID returns 404 if it belongs to a different account. Errors in the project endpoints use `{ "error": "message" }`.
 
-## Image references
+| Method | Path | Required role | Request body or query | Success response |
+| --- | --- | --- | --- | --- |
+| GET | `/api/guests` | Signed in | Optional `q`, `side`, `status`, `page` | 200 with `items`, `total`, `page`, `pageSize` |
+| POST | `/api/guests` | Signed in | `name`, `email`, `side`, optional `status` and `table` | 201 with guest |
+| GET | `/api/guests/[id]` | Owner | No body | 200 with guest |
+| PATCH | `/api/guests/[id]` | Owner | Any guest creation fields that need updating | 200 with saved guest |
+| DELETE | `/api/guests/[id]` | Owner | No body | 200 with `{ "deleted": true }` |
+| GET | `/api/tasks` | Signed in | No body | 200 with own task `items` |
+| GET | `/api/budget` | Signed in | No body | 200 with own `target` and expense `items` |
+| GET | `/api/venues` | Public | No body | 200 with venue `items` |
+| GET | `/api/shortlist` | Signed in | No body | 200 with own shortlisted venue `items` |
+| GET | `/api/vendors` | Public | No body | 200 with vendor `items` |
+| GET | `/api/vendors/[id]` | Public | No body | 200 with vendor |
+| POST | `/api/vendors` | Admin | `name`, `type`, `price` (integer PKR), `status`, `rating` (string) | 201 with vendor |
+| GET, POST | `/api/auth/[...nextauth]` | Public entry point | Auth.js manages credentials, CSRF and session requests | Auth.js response |
 
-Destination and wedding photographs are loaded from their source hosts at runtime. An internet connection is required for the full photo experience. Image references are included here for attribution and source context:
+Guest side values are `Family`, `Friends` and `Work`. RSVP statuses are `Confirmed`, `Pending` and `Declined`. Vendor statuses are `Considering`, `Shortlisted` and `Booked`.
 
-- Oberhofen Castle panorama: Reisen Aktuell, [Berner Oberland / Schloss Oberhofen](https://www.reisenaktuell.com/schweiz/berner-oberland/).
-- Bürgenstock wedding photographs: [Bürgenstock Resort wedding page](https://burgenstockresort.com/en/wedding).
-- Villa Honegg photograph: [Hotel Villa Honegg](https://villa-honegg.ch/en/meetings-events/wedding-at-villa-honegg/).
-- Schadau Castle reception photograph: [Switzerland Tourism / Schadau Castle](https://www.myswitzerland.com/en/accommodations/schloss-schadau-hotel-and-restaurant/).
-- Spiez Castle photograph: Swiss Wedding, [Hochzeit im Schloss](https://swiss-wedding.ch/blogs/reisen-1/hochzeit-im-schloss).
-- Alpine ceremony inspiration: [SeatYourself — Switzerland Destination Wedding](https://seatyourself.io/blog/switzerland-destination-wedding-alpine-romance).
-- Aigle Castle vineyard wedding: [Photos by Annalee — Destination Switzerland Wedding](https://www.photosbyannalee.com/blog/destination-switzerland-wedding).
-- Garden by the water inspiration: [Switzerland Tourism — Wedding locations](https://www.myswitzerland.com/en-us/experiences/wedding/wedding-locations/).
-- St. Moritz wedding inspiration: [Martin Krystynek — St. Moritz wedding](https://www.martinkrystynek.com/news/sedding-in-st-moritz).
+## Contributions and disclosure
 
-The photographs remain hosted by their respective publishers/venues; Ever After does not claim ownership of them. For public or commercial deployment, verify each source's image-use terms and obtain any permissions required.
+| Member | Assignment 3 area listed in the source README | Semester-project contribution |
+| --- | --- | --- |
+| Noor Fatima | Homepage, shared layout and dashboard | Group to confirm |
+| Muhammad Zubair | Guest list, filters and guest details | Group to confirm |
+| Hamayun | Vendors, budget, checklist and RSVP | Group to confirm |
 
-## Contributions
-
-Update this table to reflect the actual work completed by each member. Each member must have a real code contribution and commits visible in the shared Git history.
-
-| Member | Suggested area (confirm actual contribution) |
-|---|---|
-| Noor Fatima — 24I-2012 | Homepage, destination visual system, shared layout and dashboard |
-| Muhammad Zubair — 24I-2095 | Guest list, search/filter and guest detail route |
-| Hamayun — 24K-2011 | Vendors, budget, checklist and RSVP interactions |
+ChatGPT helped draft and review the full-stack implementation, documentation and verification steps. The contribution table should reflect actual work completed by each member. Each member should review the source before the viva.
 
 ## Links
 
-- GitHub repository: add the shared repository URL before submission.
-- Vercel deployment: add the deployment URL if the bonus deployment is completed.
-- Video demo: add the recording link after recording.
+- [GitHub repository](https://github.com/Zubair378/Web-project-)
+- Video demo will be added after the group records it.
 
-## AI tools
-
-ChatGPT was used for assistance with design iteration, code drafting, debugging guidance and documentation. All group members must review, understand, test and be able to explain the code they present. Record each member's actual contribution in the table above.
-
-## Notes
-
-This is a frontend-only academic demonstration using mock data and React state. State changes are not persisted after a page reload. Venue enquiry links open external venue websites; availability and booking are handled by the venue itself.
+Venue photos and descriptions continue the Assignment 3 visual references. Venue cards link to the original venue or tourism publisher for enquiry details and availability.
