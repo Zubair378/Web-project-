@@ -5,10 +5,10 @@ export interface VendorCardProps {
   vendor: Vendor;
   note?: string;
 }
-o
+
 export function VendorCard({
   vendor,
-  note = "Estimated service cost · sample data",
+  note = "Estimated service cost",
 }: VendorCardProps) {
   return (
     <article className="panel flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5">
