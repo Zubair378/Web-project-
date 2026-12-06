@@ -1,6 +1,6 @@
 # Ever After
 
-CS4032 Web Programming semester project · Group 30 · Topic #45, Wedding Planner
+CS4032 Web Programming semester project · Group 30 · Topic #45, Wedding Planner.
 
 | Member | Roll number |
 | --- | --- |
