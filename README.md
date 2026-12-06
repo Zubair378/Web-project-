@@ -4,7 +4,7 @@ CS4032 Web Programming semester project · Group 30 · Topic #45, Wedding Planne
 
 | Member | Roll number |
 | --- | --- |
-| Noor Fatima | 24I-2012 |
+| [Noor Fatima (Blink-XX)](https://github.com/Blink-XX) | 24I-2012 |
 | Muhammad Zubair | 24I-2095 |
 | Hamayun | 24K-2011 |
 
