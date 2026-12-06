@@ -1,0 +1,54 @@
+name: Verify project
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: mongodb://127.0.0.1:27017/ever_after?replicaSet=rs0
+      AUTH_URL: http://localhost:3000
+      AUTH_SECRET: ci-only-auth-secret-for-disposable-test-environment
+      SEED_ADMIN_PASSWORD: Admin-test-123
+      SEED_USER_PASSWORD: Planner-test-123
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: docker compose up -d --wait
+      - run: npm run db:push
+      - run: npm run db:seed
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Start the production server
+        run: npm start > /tmp/ever-after.log 2>&1 &
+      - name: Wait for the server
+        run: |
+          node --input-type=module -e '
+            for (let i = 0; i < 30; i++) {
+              try {
+                const response = await fetch("http://localhost:3000/api/venues");
+                if (response.ok) process.exit(0);
+              } catch {}
+              await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+            process.exit(1);
+          '
+      - run: npm run verify
+      - name: Print server log on failure
+        if: failure()
+        run: cat /tmp/ever-after.log 2>/dev/null || true
+      - name: Stop the database
+        if: always()
+        run: docker compose down

@@ -1,5 +1,16 @@
 # Demo and verification for Group 30
 
+## Verified on 6 December 2026
+
+- MongoDB replica set initialised; schema indexes applied; seed rerun successfully without duplicating records.
+- Database contains 2 users, 15 guests, 10 tasks, 6 expenses, 5 venues and 6 vendors.
+- Lint, TypeScript checking and the production build passed.
+- `npm run verify` passed 37 live checks for authentication, password hashing, CRUD, validation, role checks, ownership, private shortlists and logout. Temporary test accounts are removed after verification.
+- Browser checks confirmed guest creation and edits, task creation and completion, expense creation and RSVP persistence. Temporary browser-test records were removed afterwards.
+- Dependency audit reported zero vulnerabilities.
+
+## Demo walkthrough
+
 1. Start MongoDB, apply the schema, seed the database and run the app. Check that the venues and vendors render.
 2. In a private browser window, open `/dashboard`. Confirm the login URL carries the original destination. Open `/api/guests` separately and check for HTTP 401 and a JSON `error`.
 3. Register a new planner. Try the same email again, then try a wrong password and sign in with the correct one. Check successful login opens the original page and logout returns home.

@@ -12,12 +12,12 @@ Ever After continues the Group 30 Assignment 3 wedding planner. Visitors can exp
 
 ## Setup
 
-Use Node.js 22 LTS, npm and a MongoDB replica set. For a local development database, run `docker compose up -d --wait` with Docker Desktop running. A MongoDB Atlas connection string also works. The Compose service binds the database port to your own machine.
+Use Node.js 22 LTS, npm and a MongoDB replica set. On Windows with MongoDB Community Server installed, run `npm run db:start`. This starts a private loopback replica set and stores its data in the ignored `.local/mongodb` folder. Alternatively, run `docker compose up -d --wait` with Docker Desktop running. A MongoDB Atlas connection string also works. The Compose service binds the database port to your own machine.
 
 1. Run `npm install`.
 2. Copy `.env.example` to `.env` with `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` in Bash.
-3. Set `DATABASE_URL`, generate `AUTH_SECRET` with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`, and set both demo passwords.
-4. Run `npx prisma db push`, then `npx prisma db seed`.
+3. Set `DATABASE_URL`, generate `AUTH_SECRET` with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`, set `AUTH_URL` to your app URL (`http://localhost:3000` locally), and set both demo passwords.
+4. Start your chosen MongoDB instance, then run `npm run db:push` and `npm run db:seed`. Run `npm run db:start` again after restarting Windows if you use the local script.
 5. Run `npm run dev` and visit [localhost:3000](http://localhost:3000).
 
 Prisma's MongoDB connector uses `db push` to apply the schema and indexes. The assignment also references `prisma migrate dev`, which Prisma supports for relational providers. See the [schema change notes](prisma/migrations/README.md) and the [ERD](docs/erd.png).
@@ -33,7 +33,7 @@ Use unique passwords on any shared or hosted database. The seed script leaves ex
 
 ### Checks
 
-Run `npm run lint`, `npm run typecheck` and `npm run build`. Follow the [demo and verification checklist](docs/verification.md) after seeding.
+Run `npm run lint`, `npm run typecheck` and `npm run build`. With the seeded database and app running, run `npm run verify` for live authentication, CRUD, validation, ownership and logout checks. The verifier creates a temporary planner and removes its records afterwards. GitHub Actions runs the same checks against a disposable MongoDB replica set on pushes to `main` and on pull requests. Follow the [demo and verification checklist](docs/verification.md) after seeding.
 
 ## Page access
 
@@ -70,17 +70,16 @@ Guest side values are `Family`, `Friends` and `Work`. RSVP statuses are `Confirm
 
 ## Contributions and disclosure
 
-| Member | Assignment 3 area listed in the source README | Semester-project contribution |
-| --- | --- | --- |
-| Noor Fatima | Homepage, shared layout and dashboard | Group to confirm |
-| Muhammad Zubair | Guest list, filters and guest details | Group to confirm |
-| Hamayun | Vendors, budget, checklist and RSVP | Group to confirm |
+| Member | Project area listed in the Assignment 3 source README |
+| --- | --- |
+| Noor Fatima | Homepage, shared layout and dashboard |
+| Muhammad Zubair | Guest list, filters and guest details |
+| Hamayun | Vendors, budget, checklist and RSVP |
 
-ChatGPT helped draft and review the full-stack implementation, documentation and verification steps. The contribution table should reflect actual work completed by each member. Each member should review the source before the viva.
+ChatGPT helped draft and review the full-stack implementation, documentation and verification steps. Each member should review the source before the viva.
 
 ## Links
 
 - [GitHub repository](https://github.com/Zubair378/Web-project-)
-- Video demo will be added after the group records it.
 
 Venue photos and descriptions continue the Assignment 3 visual references. Venue cards link to the original venue or tourism publisher for enquiry details and availability.
