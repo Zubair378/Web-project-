@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum GuestSide {
+  Family
+  Friends
+  Work
+}
+
+enum GuestStatus {
+  Confirmed
+  Pending
+  Declined
+}
+
+enum VenueCategory {
+  Castle
+  Lakeside
+  Alpine
+  Vineyard
+}
+
+enum VendorStatus {
+  Booked
+  Shortlisted
+  Considering
+}
+
+model User {
+  id           String       @id @default(auto()) @map("_id") @db.ObjectId
+  email        String       @unique
+  name         String
+  passwordHash String
+  role         Role         @default(USER)
+  budgetTarget Int          @default(800000)
+  venueIds     String[]     @db.ObjectId
+  venues       Venue[]      @relation(fields: [venueIds], references: [id])
+  guests       Guest[]
+  tasks        Task[]
+  budgetItems  BudgetItem[]
+  createdAt    DateTime     @default(now())
+}
+
+model Guest {
+  id        String      @id @default(auto()) @map("_id") @db.ObjectId
+  ownerId   String      @db.ObjectId
+  owner     User        @relation(fields: [ownerId], references: [id])
+  name      String
+  email     String
+  side      GuestSide
+  status    GuestStatus @default(Pending)
+  table     String      @default("TBD")
+  partySize Int         @default(1)
+  notes     String      @default("")
+  createdAt DateTime    @default(now())
+
+  @@unique([ownerId, email])
+  @@index([ownerId, createdAt])
+}
+
+model Task {
+  id       String  @id @default(auto()) @map("_id") @db.ObjectId
+  ownerId  String  @db.ObjectId
+  owner    User    @relation(fields: [ownerId], references: [id])
+  title    String
+  category String
+  done     Boolean @default(false)
+
+  @@index([ownerId])
+}
+
+model BudgetItem {
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  ownerId  String @db.ObjectId
+  owner    User   @relation(fields: [ownerId], references: [id])
+  category String
+  amount   Int
+
+  @@index([ownerId])
+}
+
+model Venue {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  slug        String        @unique
+  name        String
+  location    String
+  region      String
+  category    VenueCategory
+  image       String
+  imageAlt    String
+  description String
+  detail      String
+  enquiryUrl  String
+  sourceName  String
+  userIds     String[]      @db.ObjectId
+  users       User[]        @relation(fields: [userIds], references: [id])
+}
+
+model Vendor {
+  id     String       @id @default(auto()) @map("_id") @db.ObjectId
+  name   String       @unique
+  type   String
+  price  Int
+  status VendorStatus
+  rating String
+}
