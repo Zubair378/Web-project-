@@ -80,6 +80,7 @@ ChatGPT helped draft and review the full-stack implementation, documentation and
 
 ## Links
 
+- [Live application](https://ever-after-group30.vercel.app)
 - [GitHub repository](https://github.com/Zubair378/Web-project-)
 
 Venue photos and descriptions continue the Assignment 3 visual references. Venue cards link to the original venue or tourism publisher for enquiry details and availability.
