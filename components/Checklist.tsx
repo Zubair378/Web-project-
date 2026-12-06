@@ -155,7 +155,7 @@ export function Checklist({ initialList }: ChecklistProps) {
           <option value="Venue">Venue</option>
           <option value="Guests">Guests</option>
           <option value="Vendor">Vendor</option>
-          <option value="D�cor">D�cor</option>
+          <option value="Décor">Décor</option>
           <option value="Food">Food</option>
           <option value="Logistics">Logistics</option>
         </select>

@@ -70,7 +70,7 @@ export function VenueExplorer({ venues, initialSavedIds, signedIn }: VenueExplor
 
   return (
     <div className="venue-explorer">
-      {saveError && <p role="alert" className="text-red-800">{saveError}</p>
+      {saveError && <p role="alert" className="text-red-800">{saveError}</p>}
       <div className="venue-controls flex-wrap">
         <div className="venue-search">
           <Search size={17} />
@@ -137,7 +137,7 @@ export function VenueExplorer({ venues, initialSavedIds, signedIn }: VenueExplor
 
       <div className="venue-results-line">
         <span>{shown.length} DESTINATIONS</span>
-        <span>SWITZERLAND � CURATED VENUE GUIDE</span>
+        <span>SWITZERLAND · CURATED VENUE GUIDE</span>
       </div>
 
       {shown.length > 0 ? (

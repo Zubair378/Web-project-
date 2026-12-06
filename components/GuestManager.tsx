@@ -201,7 +201,7 @@ export function GuestManager({ initialList }: GuestManagerProps) {
           )}
 
           <p className="muted sans mt-4 text-[11px]">
-            Showing {shown.length} of {items.length} guests � Click any guest name for their full profile or click an RSVP badge to update status in preview state
+            Showing {shown.length} of {items.length} guests · Click any guest name for their full profile or click an RSVP badge to save the new status
           </p>
         </div>
 

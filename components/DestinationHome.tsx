@@ -17,9 +17,9 @@ const gallery = [
   },
   {
     src: "https://burgenstockresort.com/uploads/media/768x984/05/635-Day%201-60-2-min.jpg?v=1-0",
-    alt: "An elegant wedding couple at B�rgenstock overlooking Lake Lucerne",
+    alt: "An elegant wedding couple at Bürgenstock overlooking Lake Lucerne",
     label: "A VIEW ABOVE THE LAKE",
-    place: "B�rgenstock",
+    place: "Bürgenstock",
     size: "",
   },
   {
@@ -63,7 +63,7 @@ export default function DestinationHome({
         <div className="hero-wash" />
         <div className="hero-copy">
           <span className="hero-location">
-            <MapPin size={13} /> SWITZERLAND � THE ALPINE EDIT
+            <MapPin size={13} /> SWITZERLAND · THE ALPINE EDIT
           </span>
           <p className="hero-kicker">DESTINATION WEDDINGS, BEAUTIFULLY FOUND</p>
           <h1>
@@ -85,7 +85,7 @@ export default function DestinationHome({
         </div>
         <div className="hero-caption">
           <span>01 / SWISS DESTINATIONS</span>
-          <span>OBERHOFEN � LAKE THUN</span>
+          <span>OBERHOFEN · LAKE THUN</span>
         </div>
         <div className="hero-scroll">
           SCROLL TO EXPLORE <span />
@@ -112,7 +112,7 @@ export default function DestinationHome({
       <section className="featured-venues" id="venues-preview">
         <div className="section-heading">
           <div>
-            <p className="section-eyebrow">HANDPICKED PLACES � SWITZERLAND</p>
+            <p className="section-eyebrow">HANDPICKED PLACES · SWITZERLAND</p>
             <h2>Places worth the journey</h2>
           </div>
           <Link className="text-link" href="/venues">
@@ -137,7 +137,7 @@ export default function DestinationHome({
               <span className="venue-number">0{index + 1} / FEATURED</span>
               <div className="featured-card-copy">
                 <span>
-                  {venue.region} � {venue.category}
+                  {venue.region} · {venue.category}
                 </span>
                 <h3>{venue.name}</h3>
                 <p>{venue.location}</p>
@@ -178,7 +178,7 @@ export default function DestinationHome({
           ))}
         </div>
         <div className="gallery-footnote">
-          IMAGE INSPIRATION FROM SWISS VENUES, TOURISM &amp; WEDDING PHOTOGRAPHY SOURCES � SEE README FOR CREDITS
+          IMAGE INSPIRATION FROM SWISS VENUES, TOURISM &amp; WEDDING PHOTOGRAPHY SOURCES · SEE README FOR CREDITS
         </div>
       </section>
 
